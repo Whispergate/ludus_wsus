@@ -1,0 +1,52 @@
+---
+- name: Install WSUS features (WID backend)
+  ansible.windows.win_feature:
+    name:
+      - UpdateServices-WidDB
+      - UpdateServices-Services
+      - UpdateServices-API
+      - UpdateServices-UI
+      - UpdateServices-RSAT
+    state: present
+    include_management_tools: yes
+  register: wsus_feat
+
+- name: Reboot after feature install
+  ansible.windows.win_reboot:
+    reboot_timeout: 600
+    post_reboot_delay: 60
+  when: wsus_feat.reboot_required
+
+- name: Create WSUS content directory
+  ansible.windows.win_file:
+    path: "{{ ludus_wsus_content_dir }}"
+    state: directory
+
+- name: Run WSUS postinstall against WID
+  ansible.windows.win_shell: |
+    & "$env:ProgramFiles\Update Services\Tools\wsusutil.exe" postinstall CONTENT_DIR="{{ ludus_wsus_content_dir }}"
+  register: wsus_postinstall
+  changed_when: wsus_postinstall.rc == 0
+
+- name: Ensure WSUS service is running
+  ansible.windows.win_service:
+    name: WsusService
+    state: started
+    start_mode: auto
+
+- name: Open WSUS HTTP port in firewall
+  community.windows.win_firewall_rule:
+    name: WSUS HTTP
+    localport: "{{ ludus_wsus_port }}"
+    action: allow
+    direction: in
+    protocol: tcp
+    state: present
+    enabled: yes
+
+- name: Wait for WSUS HTTP endpoint to answer
+  ansible.windows.win_wait_for:
+    port: "{{ ludus_wsus_port }}"
+    host: 127.0.0.1
+    delay: 10
+    timeout: 600

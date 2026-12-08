@@ -1,0 +1,20 @@
+namespace: whispergate
+name: ludus_wsus
+version: 1.0.0
+readme: README.md
+authors:
+  - Hunter (whispergate)
+description: Minimal WID-backed WSUS server and client roles for Ludus attack ranges.
+license:
+  - BSD-2-Clause
+tags:
+  - ludus
+  - wsus
+  - windows
+repository: https://github.com/whispergate/ludus_wsus
+documentation: https://github.com/whispergate/ludus_wsus
+homepage: https://github.com/whispergate/ludus_wsus
+issues: https://github.com/whispergate/ludus_wsus/issues
+build_ignore:
+  - .gitignore
+  - .github

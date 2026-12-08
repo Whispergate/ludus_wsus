@@ -1,0 +1,3 @@
+---
+ludus_wsus_client_server: "http://WSUS1.wsus.lab:8530"
+ludus_wsus_client_status_server: "{{ ludus_wsus_client_server }}"

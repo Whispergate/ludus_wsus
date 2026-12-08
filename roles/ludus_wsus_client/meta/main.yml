@@ -1,0 +1,13 @@
+---
+galaxy_info:
+  role_name: ludus_wsus_client
+  author: Hunter
+  description: Point a Windows Update client at a WSUS server over HTTP (attack lab).
+  license: BSD-2-Clause
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Windows
+      versions:
+        - all
+  galaxy_tags: [ludus, wsus]
+dependencies: []
