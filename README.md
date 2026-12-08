@@ -29,22 +29,19 @@ ludus ansible collection add whispergate.ludus_wsus
 ```yaml
 ludus:
   - vm_name: "{{ range_id }}-wsus1"
-    hostname: "WSUS1"
+    hostname: "{{ range_id }}-WSUS1"
     template: win2022-server-x64-template
     vlan: 10
     ip_last_octet: 3
     ram_gb: 4
     cpus: 4
     windows:
-      sysprep: true
-    domain:
-      fqdn: wsus.lab
-      role: member
+      sysprep: false
     roles:
       - whispergate.ludus_wsus.ludus_wsus_wid
 
   - vm_name: "{{ range_id }}-win11"
-    hostname: "WIN11"
+    hostname: "{{ range_id }}-WIN11"
     template: win11-22h2-x64-enterprise-template
     vlan: 10
     ip_last_octet: 4
@@ -52,17 +49,21 @@ ludus:
     cpus: 2
     windows:
       sysprep: false
-    domain:
-      fqdn: wsus.lab
-      role: member
     roles:
       - name: whispergate.ludus_wsus.ludus_wsus_client
         depends_on:
           - vm_name: "{{ range_id }}-wsus1"
             role: whispergate.ludus_wsus.ludus_wsus_wid
     role_vars:
-      ludus_wsus_client_server: "http://WSUS1.wsus.lab:8530"
+      ludus_wsus_client_server: "http://10.{{ range_second_octet }}.10.3:8530"
 ```
+
+Workgroup setup — no AD required. WSUS is not domain-dependent; clients
+check in against a local policy. `sysprep: false` is safe here because each
+template is used by exactly one VM (reuse a template across multiple VMs and
+you must `sysprep: true` to avoid machine-SID collisions). The example uses
+an IP with `{{ range_second_octet }}` so it works without DNS; if you do run
+a domain with a DC, you can point `ludus_wsus_client_server` at an FQDN instead.
 
 ## Role variables
 
